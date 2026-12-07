@@ -1,28 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FIS – Prayer & Praising Points</title>
+  <meta name="description" content="FIS – Friends of International Students (UESI): submit and view monthly prayer and praising points.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-<form id="requestForm">
+  <header class="banner">
+    <img src="banner.png" alt="FIS – Friends of International Students (UESI) – Prayer & Praising Points">
+  </header>
 
-<label>Prayer Month</label>
-<input type="month" id="month" required>
+  <main class="wrap">
 
-<label>Full Name</label>
-<input type="text" id="name"
-placeholder="Enter your full name" required>
+    <!-- Submit form -->
+    <section class="card no-print" aria-labelledby="submit-title">
+      <h2 id="submit-title">Submit Prayer Requests</h2>
 
-<label>Person Type</label>
-<select id="personType" required>
-<option value="">Select person type</option>
-<option>FIS Committee</option>
-<option>International Student</option>
-<option>UESI/FIS Member</option>
-</select>
+      <form id="requestForm" autocomplete="off">
+        <label for="prayerMonth">Prayer Month</label>
+        <input type="month" id="prayerMonth" required>
 
-<label>Praising Points</label>
-<textarea id="praise"
-placeholder="Enter your praising points..."></textarea>
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" placeholder="Enter your full name" maxlength="80" required>
 
-<label>Prayer Points</label>
-<textarea id="prayer"
-placeholder="Enter your prayer points..."></textarea>
+        <label for="category">Select Category</label>
+        <select id="category" required>
+          <option value="" disabled selected>Select here</option>
+        </select>
 
-<button type="submit">Submit Requests</button>
-</form>
+        <label for="course">Course / Designation</label>
+        <input type="text" id="course" placeholder="Enter your course or designation" maxlength="80" required>
+
+        <label for="praising">Praising Points</label>
+        <textarea id="praising" rows="3" placeholder="Enter your praising points" maxlength="1000"></textarea>
+
+        <label for="prayer">Prayer Points</label>
+        <textarea id="prayer" rows="3" placeholder="Enter your prayer points" maxlength="1000"></textarea>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-green" id="submitBtn">Submit Requests</button>
+        </div>
+        <p id="formMsg" class="msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- Viewer -->
+    <section class="card no-print" aria-labelledby="view-title">
+      <h2 id="view-title">View Submitted Requests</h2>
+
+      <label for="viewYear">Year</label>
+      <select id="viewYear"></select>
+
+      <label for="viewMonth">Month</label>
+      <select id="viewMonth"></select>
+
+      <div class="actions">
+        <button type="button" class="btn btn-green" id="viewBtn">View Requests</button>
+        <button type="button" class="btn btn-navy" id="printBtn">Download / Print PDF</button>
+      </div>
+    </section>
+
+    <!-- Report (this is what gets printed) -->
+    <section class="card report" id="report" aria-live="polite">
+      <h3 class="report-title">FIS – Prayer &amp; Praising Points</h3>
+      <p class="report-sub" id="reportMonth">—</p>
+      <div id="reportTables"></div>
+    </section>
+
+  </main>
+
+  <footer class="foot no-print">
+    <p id="modeNote"></p>
+  </footer>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
