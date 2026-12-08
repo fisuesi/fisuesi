@@ -6,52 +6,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>FIS – Prayer & Praising Points</title>
-
-  <meta name="description" content="FIS – Friends of International Students (UESI): submit and view monthly prayer and praising points.">
+  <meta name="description" content="FIS – Friends of International Students (UESI): Prayer and Praising Points.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 
 <body>
 
-  <!-- Website Banner -->
-  <header class="banner">
-    <img
-      src="banner.png"
-      alt="FIS – Friends of International Students (UESI) – Prayer & Praising Points"
-    >
-  </header>
+<header class="banner">
+  <img src="banner.png" alt="FIS – Friends of International Students (UESI)">
+</header>
 
-  <main class="wrap">
+<main class="wrap">
 
-    <!-- Submit Prayer Requests -->
-    <section class="card no-print" aria-labelledby="submit-title">
+  <section class="card no-print">
+    <h2>Submit Prayer Requests</h2>
 
-      <h2 id="submit-title">Submit Prayer Requests</h2>
+    <form id="requestForm" autocomplete="off">
 
-      <form id="requestForm" autocomplete="off">
+      <label for="prayerMonth">Prayer Month</label>
+      <input type="month" id="prayerMonth" required>
 
-        <label for="prayerMonth">Prayer Month</label>
-        <input type="month" id="prayerMonth" required>
+      <label for="requestType">Select Prayer Request Type</label>
+      <select id="requestType" required>
+        <option value="" disabled selected>Select here</option>
+        <option value="Personal">Personal Prayer Points</option>
+        <option value="Region">Region Prayer Points</option>
+      </select>
+
+      <!-- PERSONAL PRAYER FORM -->
+      <div id="personalFields" hidden>
+
+        <h3>Personal Prayer Points</h3>
 
         <label for="fullName">Full Name</label>
-        <input
-          type="text"
-          id="fullName"
-          placeholder="Enter your full name"
-          maxlength="80"
-          required
-        >
+        <input type="text" id="fullName" maxlength="80"
+               placeholder="Enter your full name">
 
-        <!-- Category Selection -->
         <label for="category">Select Category</label>
-
-        <select id="category" name="category" required>
+        <select id="category">
           <option value="" disabled selected>Select here</option>
           <option value="International Student">International Student</option>
           <option value="FIS Committee">FIS Committee</option>
@@ -59,108 +55,141 @@
         </select>
 
         <label for="course">Course / Designation</label>
-        <input
-          type="text"
-          id="course"
-          placeholder="Enter your course or designation"
-          maxlength="80"
-          required
-        >
+        <input type="text" id="course" maxlength="80"
+               placeholder="Enter your course or designation">
 
-        <label for="praising">Praising Points</label>
-        <textarea
-          id="praising"
-          rows="3"
-          placeholder="Enter your praising points"
-          maxlength="1000"
-        ></textarea>
+        <label for="personalPraising">Praising Points</label>
+        <textarea id="personalPraising" rows="3"
+                  maxlength="1000"
+                  placeholder="Enter your praising points"></textarea>
 
-        <label for="prayer">Prayer Points</label>
-        <textarea
-          id="prayer"
-          rows="3"
-          placeholder="Enter your prayer points"
-          maxlength="1000"
-        ></textarea>
-
-        <div class="actions">
-          <button
-            type="submit"
-            class="btn btn-green"
-            id="submitBtn"
-          >
-            Submit Requests
-          </button>
-        </div>
-
-        <p
-          id="formMsg"
-          class="msg"
-          role="status"
-          aria-live="polite"
-        ></p>
-
-      </form>
-    </section>
-
-    <!-- View Submitted Requests -->
-    <section class="card no-print" aria-labelledby="view-title">
-
-      <h2 id="view-title">View Submitted Requests</h2>
-
-      <label for="viewYear">Year</label>
-      <select id="viewYear"></select>
-
-      <label for="viewMonth">Month</label>
-      <select id="viewMonth"></select>
-
-      <div class="actions">
-
-        <button
-          type="button"
-          class="btn btn-green"
-          id="viewBtn"
-        >
-          View Requests
-        </button>
-
-        <button
-          type="button"
-          class="btn btn-navy"
-          id="printBtn"
-        >
-          Download / Print PDF
-        </button>
+        <label for="personalPrayer">Prayer Points</label>
+        <textarea id="personalPrayer" rows="3"
+                  maxlength="1000"
+                  placeholder="Enter your prayer points"></textarea>
 
       </div>
-    </section>
 
-    <!-- Printable Report -->
-    <section
-      class="card report"
-      id="report"
-      aria-live="polite"
-    >
+      <!-- REGION PRAYER FORM -->
+      <div id="regionFields" hidden>
 
-      <h3 class="report-title">
-        FIS – Prayer &amp; Praising Points
-      </h3>
+        <h3>Region Prayer Points</h3>
 
-      <p class="report-sub" id="reportMonth">—</p>
+        <label for="state">State</label>
+        <input type="text" id="state" maxlength="80"
+               placeholder="Enter state">
 
-      <div id="reportTables"></div>
+        <label for="city">City</label>
+        <input type="text" id="city" maxlength="80"
+               placeholder="Enter city">
 
-    </section>
+        <label for="regionPraising">Praising Points</label>
+        <textarea id="regionPraising" rows="3"
+                  maxlength="1000"
+                  placeholder="Enter region praising points"></textarea>
 
-  </main>
+        <label for="regionPrayer">Prayer Points</label>
+        <textarea id="regionPrayer" rows="3"
+                  maxlength="1000"
+                  placeholder="Enter region prayer points"></textarea>
 
-  <!-- Footer -->
-  <footer class="foot no-print">
-    <p id="modeNote"></p>
-  </footer>
+        <label for="submittedBy">Submitted By</label>
+        <input type="text" id="submittedBy" maxlength="80"
+               placeholder="Enter your name">
 
-  <!-- JavaScript -->
-  <script type="module" src="script.js?v=2"></script>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-green" id="submitBtn">
+          Submit Requests
+        </button>
+      </div>
+
+      <p id="formMsg" class="msg" role="status"
+         aria-live="polite"></p>
+
+    </form>
+  </section>
+
+  <!-- VIEW REPORT -->
+  <section class="card no-print">
+    <h2>View Submitted Requests</h2>
+
+    <label for="viewYear">Year</label>
+    <select id="viewYear"></select>
+
+    <label for="viewMonth">Month</label>
+    <select id="viewMonth"></select>
+
+    <div class="actions">
+      <button type="button" class="btn btn-green" id="viewBtn">
+        View Requests
+      </button>
+
+      <button type="button" class="btn btn-navy" id="printBtn">
+        Download / Print PDF
+      </button>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section class="card report" id="report" aria-live="polite">
+
+    <h3 class="report-title">
+      FIS – Prayer &amp; Praising Points
+    </h3>
+
+    <p class="report-sub" id="reportMonth">—</p>
+
+    <div id="reportTables"></div>
+
+  </section>
+
+</main>
+
+<footer class="foot no-print">
+  <p id="modeNote"></p>
+</footer>
+
+<script>
+  const requestType = document.getElementById("requestType");
+  const personalFields = document.getElementById("personalFields");
+  const regionFields = document.getElementById("regionFields");
+
+  const personalRequired = [
+    "fullName", "category", "course"
+  ];
+
+  const regionRequired = [
+    "state", "city", "regionPraising", "regionPrayer", "submittedBy"
+  ];
+
+  function setRequired(ids, required) {
+    ids.forEach(id => {
+      document.getElementById(id).required = required;
+    });
+  }
+
+  function updateRequestFields() {
+    const type = requestType.value;
+
+    personalFields.hidden = type !== "Personal";
+    regionFields.hidden = type !== "Region";
+
+    setRequired(personalRequired, type === "Personal");
+    setRequired(["state", "city", "submittedBy"], type === "Region");
+
+    document.getElementById("personalPraising").required = false;
+    document.getElementById("personalPrayer").required = false;
+    document.getElementById("regionPraising").required = false;
+    document.getElementById("regionPrayer").required = false;
+  }
+
+  requestType.addEventListener("change", updateRequestFields);
+  updateRequestFields();
+</script>
+
+<script type="module" src="script.js?v=3"></script>
 
 </body>
 </html>
