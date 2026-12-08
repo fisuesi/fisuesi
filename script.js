@@ -1,230 +1,308 @@
-/* =========================================================
-   FIS – Prayer & Praising Points
-   Storage: Firebase Firestore (shared, works on GitHub Pages)
-   Fallback: browser localStorage (this device only) when
-   Firebase is not configured yet.
-   ========================================================= */
 
-/* 1) PASTE YOUR FIREBASE WEB CONFIG HERE (see README.md) */
-const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
-};
+const STORAGE_KEY = "fis_prayer_requests_v1";
 
-/* 2) Categories shown in the dropdown and in the report. Add more if needed. */
-const CATEGORIES = ["Students", "Graduates"];
+const form = document.getElementById("requestForm");
+const requestType = document.getElementById("requestType");
 
-const COLLECTION = "prayerRequests";
-const MONTHS = ["January","February","March","April","May","June",
-                "July","August","September","October","November","December"];
+const prayerMonth = document.getElementById("prayerMonth");
+const formMsg = document.getElementById("formMsg");
 
-const $ = (id) => document.getElementById(id);
-const pad = (n) => String(n).padStart(2, "0");
+const viewYear = document.getElementById("viewYear");
+const viewMonth = document.getElementById("viewMonth");
 
-/* ---------- Storage layer ---------- */
-let store;
+const reportMonth = document.getElementById("reportMonth");
+const reportTables = document.getElementById("reportTables");
 
-async function initStore() {
-  const configured = firebaseConfig.apiKey && firebaseConfig.projectId;
+const viewBtn = document.getElementById("viewBtn");
+const printBtn = document.getElementById("printBtn");
+const modeNote = document.getElementById("modeNote");
 
-  if (configured) {
-    try {
-      const V = "10.12.2";
-      const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-      const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
-      const db = fs.getFirestore(initializeApp(firebaseConfig));
+const MONTHS = [
+  "January", "February", "March", "April",
+  "May", "June", "July", "August",
+  "September", "October", "November", "December"
+];
 
-      store = {
-        mode: "cloud",
-        async add(rec) {
-          await fs.addDoc(fs.collection(db, COLLECTION), { ...rec, createdAt: fs.serverTimestamp() });
-        },
-        async list(monthKey) {
-          const q = fs.query(fs.collection(db, COLLECTION), fs.where("month", "==", monthKey));
-          const snap = await fs.getDocs(q);
-          return snap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (a.createdAt?.seconds ?? 0) - (b.createdAt?.seconds ?? 0));
-        }
-      };
-      $("modeNote").textContent = "";
-      return;
-    } catch (err) {
-      console.error("Firebase failed, using local storage instead:", err);
-    }
-  }
-
-  // Fallback: localStorage
-  const KEY = "fis-prayer-requests";
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
-  store = {
-    mode: "local",
-    async add(rec) {
-      const all = read();
-      all.push({ ...rec, id: crypto.randomUUID?.() ?? String(Date.now()), createdAt: { seconds: Date.now() / 1000 } });
-      localStorage.setItem(KEY, JSON.stringify(all));
-    },
-    async list(monthKey) {
-      return read().filter((r) => r.month === monthKey);
-    }
-  };
-  $("modeNote").textContent =
-    "Demo mode: requests are saved only in this browser. Add your Firebase config in script.js to share them with everyone.";
-}
-
-/* ---------- UI setup ---------- */
-function setupForm() {
-  const now = new Date();
-  $("prayerMonth").value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
-
-  const cat = $("category");
-  CATEGORIES.forEach((c) => cat.add(new Option(c, c)));
-
-  const yearSel = $("viewYear");
-  for (let y = now.getFullYear() + 1; y >= 2024; y--) yearSel.add(new Option(y, y));
-  yearSel.value = now.getFullYear();
-
-  const monthSel = $("viewMonth");
-  MONTHS.forEach((m, i) => monthSel.add(new Option(m, i + 1)));
-  monthSel.value = now.getMonth() + 1;
-}
-
-function showMsg(text, type) {
-  const el = $("formMsg");
-  el.textContent = text;
-  el.className = "msg " + (type || "");
-}
-
-/* ---------- Submit ---------- */
-async function onSubmit(e) {
-  e.preventDefault();
-
-  const rec = {
-    month: $("prayerMonth").value,
-    name: $("fullName").value.trim(),
-    category: $("category").value,
-    course: $("course").value.trim(),
-    praising: $("praising").value.trim(),
-    prayer: $("prayer").value.trim()
-  };
-
-  if (!rec.month || !rec.name || !rec.category || !rec.course) {
-    return showMsg("Please fill in the month, name, category and course / designation.", "err");
-  }
-  if (!rec.praising && !rec.prayer) {
-    return showMsg("Add at least one praising point or prayer point.", "err");
-  }
-
-  const btn = $("submitBtn");
-  btn.disabled = true;
-  showMsg("Submitting…");
-
+// Get saved requests
+function getRequests() {
   try {
-    await store.add(rec);
-    showMsg("Thank you! Your requests were submitted.", "ok");
-    ["fullName", "course", "praising", "prayer"].forEach((id) => ($(id).value = ""));
-    $("category").selectedIndex = 0;
-
-    // Jump the viewer to the month just submitted
-    const [y, m] = rec.month.split("-");
-    if ([...$("viewYear").options].some((o) => o.value === y)) $("viewYear").value = y;
-    $("viewMonth").value = String(Number(m));
-    await renderReport();
-  } catch (err) {
-    console.error(err);
-    showMsg("Could not submit. Check your connection and try again.", "err");
-  } finally {
-    btn.disabled = false;
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
   }
 }
 
-/* ---------- Report ---------- */
-function cell(text, className) {
-  const td = document.createElement("td");
-  if (className) td.className = className;
-  td.textContent = text; // textContent keeps user input safe from HTML injection
-  return td;
+// Save requests
+function saveRequests(requests) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(requests));
 }
 
-function buildTable(rows) {
-  const wrap = document.createElement("div");
-  wrap.className = "table-scroll";
-  const table = document.createElement("table");
+// Escape text before displaying it in HTML
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
 
-  const head = table.createTHead().insertRow();
-  ["S. No.", "Full Name", "Praising Points", "Prayer Points"].forEach((h) => {
-    const th = document.createElement("th");
-    th.textContent = h;
-    head.appendChild(th);
+// Display line breaks safely
+function formatText(value) {
+  return escapeHTML(value).replace(/\r?\n/g, "<br>");
+}
+
+// Set current month
+const today = new Date();
+const currentMonth = today.toISOString().slice(0, 7);
+
+prayerMonth.value = currentMonth;
+
+// Initialize year and month selectors
+function initializeFilters() {
+  const currentYear = today.getFullYear();
+  const years = new Set([currentYear]);
+
+  getRequests().forEach(request => {
+    if (request.month && /^\d{4}-\d{2}$/.test(request.month)) {
+      years.add(Number(request.month.slice(0, 4)));
+    }
   });
 
-  const body = table.createTBody();
-  if (!rows.length) {
-    const tr = body.insertRow();
-    const td = cell("No requests submitted.", "empty");
-    td.colSpan = 4;
-    tr.appendChild(td);
-  } else {
-    rows.forEach((r, i) => {
-      const tr = body.insertRow();
-      tr.appendChild(cell(String(i + 1)));
-      tr.appendChild(cell(r.course ? `${r.name} (${r.course})` : r.name));
-      tr.appendChild(cell(r.praising || "–", "cell-text"));
-      tr.appendChild(cell(r.prayer || "–", "cell-text"));
-    });
-  }
-  wrap.appendChild(table);
-  return wrap;
+  const sortedYears = [...years].sort((a, b) => b - a);
+
+  viewYear.innerHTML = sortedYears.map(year =>
+    `<option value="${year}">${year}</option>`
+  ).join("");
+
+  viewYear.value = String(currentYear);
+
+  viewMonth.innerHTML = MONTHS.map((month, index) =>
+    `<option value="${String(index + 1).padStart(2, "0")}">${month}</option>`
+  ).join("");
+
+  viewMonth.value = String(today.getMonth() + 1).padStart(2, "0");
 }
 
-async function renderReport() {
-  const year = $("viewYear").value;
-  const month = Number($("viewMonth").value);
-  const key = `${year}-${pad(month)}`;
+// Update year selector after a new submission
+function refreshYears() {
+  const selectedYear = viewYear.value;
+  const currentYear = today.getFullYear();
+  const years = new Set([currentYear]);
 
-  $("reportMonth").textContent = `${MONTHS[month - 1]} ${year}`;
-  const box = $("reportTables");
-  box.textContent = "Loading…";
+  getRequests().forEach(request => {
+    if (request.month && /^\d{4}-\d{2}$/.test(request.month)) {
+      years.add(Number(request.month.slice(0, 4)));
+    }
+  });
 
-  let rows = [];
-  try {
-    rows = await store.list(key);
-  } catch (err) {
-    console.error(err);
-    box.textContent = "Could not load requests. Please try again.";
+  viewYear.innerHTML = [...years]
+    .sort((a, b) => b - a)
+    .map(year => `<option value="${year}">${year}</option>`)
+    .join("");
+
+  if ([...years].some(year => String(year) === selectedYear)) {
+    viewYear.value = selectedYear;
+  }
+}
+
+// Build report table
+function buildTable(title, records, columns) {
+  let html = `<h3 class="report-section-title">${escapeHTML(title)}</h3>`;
+
+  html += `
+    <table class="report-table">
+      <thead>
+        <tr>
+          <th>S. No.</th>
+          ${columns.map(column => `<th>${escapeHTML(column.label)}</th>`).join("")}
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  if (records.length === 0) {
+    html += `
+      <tr>
+        <td colspan="${columns.length + 1}">No requests submitted.</td>
+      </tr>
+    `;
+  } else {
+    records.forEach((record, index) => {
+      html += `
+        <tr>
+          <td>${index + 1}</td>
+          ${columns.map(column =>
+            `<td>${formatText(record[column.key] || "—")}</td>`
+          ).join("")}
+        </tr>
+      `;
+    });
+  }
+
+  html += `
+      </tbody>
+    </table>
+  `;
+
+  return html;
+}
+
+// Display monthly report
+function displayReport() {
+  const selectedMonth = `${viewYear.value}-${viewMonth.value}`;
+
+  const allRequests = getRequests();
+
+  const monthlyRequests = allRequests.filter(
+    request => request.month === selectedMonth
+  );
+
+  // Personal requests always appear first
+  const personalRequests = monthlyRequests.filter(
+    request => request.type === "Personal"
+  );
+
+  // Region requests appear second
+  const regionRequests = monthlyRequests.filter(
+    request => request.type === "Region"
+  );
+
+  const [year, month] = selectedMonth.split("-");
+
+  reportMonth.textContent =
+    `${MONTHS[Number(month) - 1]} ${year}`;
+
+  reportTables.innerHTML =
+    buildTable(
+      "1. Personal Prayer Points",
+      personalRequests,
+      [
+        { key: "fullName", label: "Full Name" },
+        { key: "category", label: "Category" },
+        { key: "course", label: "Course / Designation" },
+        { key: "praising", label: "Praising Points" },
+        { key: "prayer", label: "Prayer Points" }
+      ]
+    ) +
+    buildTable(
+      "2. Region Prayer Points",
+      regionRequests,
+      [
+        { key: "state", label: "State" },
+        { key: "city", label: "City" },
+        { key: "praising", label: "Praising Points" },
+        { key: "prayer", label: "Prayer Points" },
+        { key: "submittedBy", label: "Submitted By" }
+      ]
+    );
+}
+
+// Submit new request
+form.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const type = requestType.value;
+  const month = prayerMonth.value;
+
+  if (!month || !type) {
+    formMsg.textContent = "Please complete the required fields.";
     return;
   }
 
-  box.textContent = "";
-  const known = new Set(CATEGORIES);
-  const groups = [...CATEGORIES];
-  rows.forEach((r) => { if (!known.has(r.category)) { known.add(r.category); groups.push(r.category); } });
+  let record;
 
-  groups.forEach((g) => {
-    const h = document.createElement("h4");
-    h.className = "group-title";
-    h.textContent = g;
-    box.appendChild(h);
-    box.appendChild(buildTable(rows.filter((r) => r.category === g)));
-  });
+  if (type === "Personal") {
+    record = {
+      id: Date.now(),
+      type: "Personal",
+      month,
+      fullName: document.getElementById("fullName").value.trim(),
+      category: document.getElementById("category").value,
+      course: document.getElementById("course").value.trim(),
+      praising: document.getElementById("personalPraising").value.trim(),
+      prayer: document.getElementById("personalPrayer").value.trim()
+    };
+
+    if (!record.fullName || !record.category || !record.course) {
+      formMsg.textContent = "Please complete all required personal details.";
+      return;
+    }
+
+  } else if (type === "Region") {
+    record = {
+      id: Date.now(),
+      type: "Region",
+      month,
+      state: document.getElementById("state").value.trim(),
+      city: document.getElementById("city").value.trim(),
+      praising: document.getElementById("regionPraising").value.trim(),
+      prayer: document.getElementById("regionPrayer").value.trim(),
+      submittedBy: document.getElementById("submittedBy").value.trim()
+    };
+
+    if (!record.state || !record.city || !record.submittedBy) {
+      formMsg.textContent = "Please complete State, City and Submitted By.";
+      return;
+    }
+
+  } else {
+    formMsg.textContent = "Please select a prayer request type.";
+    return;
+  }
+
+  try {
+    const requests = getRequests();
+    requests.push(record);
+    saveRequests(requests);
+
+    refreshYears();
+
+    viewYear.value = month.slice(0, 4);
+    viewMonth.value = month.slice(5, 7);
+
+    displayReport();
+
+    form.reset();
+    prayerMonth.value = currentMonth;
+
+    document.getElementById("personalFields").hidden = true;
+    document.getElementById("regionFields").hidden = true;
+
+    requestType.value = "";
+
+    // Clear required status for hidden fields
+    [
+      "fullName", "category", "course",
+      "state", "city", "submittedBy"
+    ].forEach(id => {
+      document.getElementById(id).required = false;
+    });
+
+    formMsg.textContent = "Your prayer request has been saved successfully.";
+
+  } catch (error) {
+    formMsg.textContent =
+      "Unable to save the request. Please check your browser storage.";
+  }
+});
+
+// View button
+viewBtn.addEventListener("click", displayReport);
+
+// PDF / Print button
+printBtn.addEventListener("click", function() {
+  displayReport();
+  window.print();
+});
+
+// Initial setup
+initializeFilters();
+displayReport();
+
+if (modeNote) {
+  modeNote.textContent =
+    "Demo mode: requests are saved only in this browser. They are not shared with other members.";
 }
-
-/* ---------- Print / PDF ---------- */
-async function onPrint() {
-  await renderReport();
-  window.print(); // choose "Save as PDF" in the print dialog
-}
-
-/* ---------- Start ---------- */
-(async function main() {
-  setupForm();
-  await initStore();
-  $("requestForm").addEventListener("submit", onSubmit);
-  $("viewBtn").addEventListener("click", renderReport);
-  $("printBtn").addEventListener("click", onPrint);
-  renderReport();
-})();
