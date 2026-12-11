@@ -1,41 +1,301 @@
 
-<!-- PERSONAL PRAYER FORM -->
-<div id="personalFields" hidden>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <h3>Personal Prayer Points</h3>
+  <title>FIS – Prayer & Praising Points</title>
 
-  <label for="fullName">Full Name</label>
-  <input type="text" id="fullName" maxlength="80"
-         placeholder="Enter your full name">
+  <meta name="description"
+    content="FIS – Friends of International Students (UESI): Prayer and Praising Points.">
 
-  <label for="category">Select Category</label>
-  <select id="category">
-    <option value="" disabled selected>Select here</option>
-    <option value="International Student">International Student</option>
-    <option value="FIS Committee">FIS Committee</option>
-    <option value="UESI/FIS Member">UESI/FIS Member</option>
-  </select>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <label for="nativeCountry">Native Country</label>
-  <input type="text" id="nativeCountry" maxlength="80"
-         placeholder="Enter your native country">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
 
-  <label for="currentCity">Current City in India</label>
-  <input type="text" id="currentCity" maxlength="80"
-         placeholder="Enter your current city in India">
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
 
-  <label for="course">Course / Designation</label>
-  <input type="text" id="course" maxlength="80"
-         placeholder="Enter your course or designation">
+<body>
 
-  <label for="personalPraising">Praising Points</label>
-  <textarea id="personalPraising" rows="3"
+  <!-- WEBSITE BANNER -->
+  <header class="banner">
+    <img src="banner.png"
+      alt="FIS – Friends of International Students (UESI)">
+  </header>
+
+  <main class="wrap">
+
+    <!-- SUBMIT PRAYER REQUESTS -->
+    <section class="card no-print">
+
+      <h2>Submit Prayer Requests</h2>
+
+      <form id="requestForm" autocomplete="off">
+
+        <!-- PRAYER MONTH -->
+        <label for="prayerMonth">Prayer Month</label>
+        <input type="month" id="prayerMonth" required>
+
+        <!-- REQUEST TYPE -->
+        <label for="requestType">Select Prayer Request Type</label>
+
+        <select id="requestType" required>
+          <option value="" disabled selected>Select here</option>
+          <option value="Personal">Personal Prayer Points</option>
+          <option value="Region">Region Prayer Points</option>
+        </select>
+
+        <!-- PERSONAL PRAYER FORM -->
+        <div id="personalFields" hidden>
+
+          <h3>Personal Prayer Points</h3>
+
+          <label for="fullName">Full Name</label>
+          <input
+            type="text"
+            id="fullName"
+            maxlength="80"
+            placeholder="Enter your full name"
+          >
+
+          <label for="category">Select Category</label>
+          <select id="category">
+            <option value="" disabled selected>Select here</option>
+            <option value="International Student">International Student</option>
+            <option value="FIS Committee">FIS Committee</option>
+            <option value="UESI/FIS Member">UESI/FIS Member</option>
+          </select>
+
+          <!-- NEW FIELD: NATIVE COUNTRY -->
+          <label for="nativeCountry">Native Country</label>
+          <input
+            type="text"
+            id="nativeCountry"
+            maxlength="80"
+            placeholder="Enter your native country"
+          >
+
+          <!-- NEW FIELD: CURRENT CITY -->
+          <label for="currentCity">Current City in India</label>
+          <input
+            type="text"
+            id="currentCity"
+            maxlength="80"
+            placeholder="Enter your current city in India"
+          >
+
+          <label for="course">Course / Designation</label>
+          <input
+            type="text"
+            id="course"
+            maxlength="80"
+            placeholder="Enter your course or designation"
+          >
+
+          <label for="personalPraising">Praising Points</label>
+          <textarea
+            id="personalPraising"
+            rows="3"
             maxlength="1000"
-            placeholder="Enter your praising points"></textarea>
+            placeholder="Enter your praising points"
+          ></textarea>
 
-  <label for="personalPrayer">Prayer Points</label>
-  <textarea id="personalPrayer" rows="3"
+          <label for="personalPrayer">Prayer Points</label>
+          <textarea
+            id="personalPrayer"
+            rows="3"
             maxlength="1000"
-            placeholder="Enter your prayer points"></textarea>
+            placeholder="Enter your prayer points"
+          ></textarea>
 
-</div>
+        </div>
+
+        <!-- REGION PRAYER FORM -->
+        <div id="regionFields" hidden>
+
+          <h3>Region Prayer Points</h3>
+
+          <label for="state">State</label>
+          <input
+            type="text"
+            id="state"
+            maxlength="80"
+            placeholder="Enter state"
+          >
+
+          <label for="city">City</label>
+          <input
+            type="text"
+            id="city"
+            maxlength="80"
+            placeholder="Enter city"
+          >
+
+          <label for="regionPraising">Praising Points</label>
+          <textarea
+            id="regionPraising"
+            rows="3"
+            maxlength="1000"
+            placeholder="Enter region praising points"
+          ></textarea>
+
+          <label for="regionPrayer">Prayer Points</label>
+          <textarea
+            id="regionPrayer"
+            rows="3"
+            maxlength="1000"
+            placeholder="Enter region prayer points"
+          ></textarea>
+
+          <label for="submittedBy">Submitted By</label>
+          <input
+            type="text"
+            id="submittedBy"
+            maxlength="80"
+            placeholder="Enter your name"
+          >
+
+        </div>
+
+        <!-- SUBMIT BUTTON -->
+        <div class="actions">
+          <button
+            type="submit"
+            class="btn btn-green"
+            id="submitBtn"
+          >
+            Submit Requests
+          </button>
+        </div>
+
+        <p
+          id="formMsg"
+          class="msg"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+      </form>
+    </section>
+
+    <!-- VIEW SUBMITTED REQUESTS -->
+    <section class="card no-print">
+
+      <h2>View Submitted Requests</h2>
+
+      <label for="viewYear">Year</label>
+      <select id="viewYear"></select>
+
+      <label for="viewMonth">Month</label>
+      <select id="viewMonth"></select>
+
+      <div class="actions">
+
+        <button
+          type="button"
+          class="btn btn-green"
+          id="viewBtn"
+        >
+          View Requests
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-navy"
+          id="printBtn"
+        >
+          Download / Print PDF
+        </button>
+
+      </div>
+    </section>
+
+    <!-- MONTHLY REPORT -->
+    <section
+      class="card report"
+      id="report"
+      aria-live="polite"
+    >
+
+      <h3 class="report-title">
+        FIS – Prayer &amp; Praising Points
+      </h3>
+
+      <p class="report-sub" id="reportMonth">—</p>
+
+      <div id="reportTables"></div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="foot no-print">
+    <p id="modeNote"></p>
+  </footer>
+
+  <!-- SHOW/HIDE FORM FIELDS -->
+  <script>
+    const requestType = document.getElementById("requestType");
+
+    const personalFields =
+      document.getElementById("personalFields");
+
+    const regionFields =
+      document.getElementById("regionFields");
+
+    const personalRequired = [
+      "fullName",
+      "category",
+      "nativeCountry",
+      "currentCity",
+      "course"
+    ];
+
+    const regionRequired = [
+      "state",
+      "city",
+      "submittedBy"
+    ];
+
+    function setRequired(ids, required) {
+      ids.forEach(id => {
+        document.getElementById(id).required = required;
+      });
+    }
+
+    function updateRequestFields() {
+
+      const type = requestType.value;
+
+      personalFields.hidden = type !== "Personal";
+      regionFields.hidden = type !== "Region";
+
+      setRequired(
+        personalRequired,
+        type === "Personal"
+      );
+
+      setRequired(
+        regionRequired,
+        type === "Region"
+      );
+    }
+
+    requestType.addEventListener(
+      "change",
+      updateRequestFields
+    );
+
+    updateRequestFields();
+  </script>
+
+  <!-- MAIN JAVASCRIPT -->
+  <script type="module" src="script.js?v=4"></script>
+
+</body>
+</html>
