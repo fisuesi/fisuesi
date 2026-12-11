@@ -23,10 +23,25 @@ const MONTHS = [
   "September", "October", "November", "December"
 ];
 
+// Get current local date
+const today = new Date();
+
+function getLocalMonth() {
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  return `${year}-${month}`;
+}
+
+const currentMonth = getLocalMonth();
+prayerMonth.value = currentMonth;
+
 // Get saved requests
 function getRequests() {
   try {
-    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const data = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "[]"
+    );
+
     return Array.isArray(data) ? data : [];
   } catch {
     return [];
@@ -35,7 +50,10 @@ function getRequests() {
 
 // Save requests
 function saveRequests(requests) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(requests));
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(requests)
+  );
 }
 
 // Escape text before displaying it in HTML
@@ -54,12 +72,6 @@ function formatText(value) {
   return escapeHTML(value).replace(/\r?\n/g, "<br>");
 }
 
-// Set current month
-const today = new Date();
-const currentMonth = today.toISOString().slice(0, 7);
-
-prayerMonth.value = currentMonth;
-
 // Initialize year and month selectors
 function initializeFilters() {
   const currentYear = today.getFullYear();
@@ -71,11 +83,10 @@ function initializeFilters() {
     }
   });
 
-  const sortedYears = [...years].sort((a, b) => b - a);
-
-  viewYear.innerHTML = sortedYears.map(year =>
-    `<option value="${year}">${year}</option>`
-  ).join("");
+  viewYear.innerHTML = [...years]
+    .sort((a, b) => b - a)
+    .map(year => `<option value="${year}">${year}</option>`)
+    .join("");
 
   viewYear.value = String(currentYear);
 
@@ -89,8 +100,7 @@ function initializeFilters() {
 // Update year selector after a new submission
 function refreshYears() {
   const selectedYear = viewYear.value;
-  const currentYear = today.getFullYear();
-  const years = new Set([currentYear]);
+  const years = new Set([today.getFullYear()]);
 
   getRequests().forEach(request => {
     if (request.month && /^\d{4}-\d{2}$/.test(request.month)) {
@@ -110,14 +120,17 @@ function refreshYears() {
 
 // Build report table
 function buildTable(title, records, columns) {
-  let html = `<h3 class="report-section-title">${escapeHTML(title)}</h3>`;
-
-  html += `
+  let html = `
+    <h3 class="report-section-title">
+      ${escapeHTML(title)}
+    </h3>
     <table class="report-table">
       <thead>
         <tr>
           <th>S. No.</th>
-          ${columns.map(column => `<th>${escapeHTML(column.label)}</th>`).join("")}
+          ${columns.map(column =>
+            `<th>${escapeHTML(column.label)}</th>`
+          ).join("")}
         </tr>
       </thead>
       <tbody>
@@ -126,7 +139,9 @@ function buildTable(title, records, columns) {
   if (records.length === 0) {
     html += `
       <tr>
-        <td colspan="${columns.length + 1}">No requests submitted.</td>
+        <td colspan="${columns.length + 1}">
+          No requests submitted.
+        </td>
       </tr>
     `;
   } else {
@@ -154,18 +169,16 @@ function buildTable(title, records, columns) {
 function displayReport() {
   const selectedMonth = `${viewYear.value}-${viewMonth.value}`;
 
-  const allRequests = getRequests();
-
-  const monthlyRequests = allRequests.filter(
+  const monthlyRequests = getRequests().filter(
     request => request.month === selectedMonth
   );
 
-  // Personal requests always appear first
+  // Personal requests first
   const personalRequests = monthlyRequests.filter(
     request => request.type === "Personal"
   );
 
-  // Region requests appear second
+  // Region requests second
   const regionRequests = monthlyRequests.filter(
     request => request.type === "Region"
   );
@@ -182,6 +195,8 @@ function displayReport() {
       [
         { key: "fullName", label: "Full Name" },
         { key: "category", label: "Category" },
+        { key: "nativeCountry", label: "Native Country" },
+        { key: "currentCity", label: "Current City in India" },
         { key: "course", label: "Course / Designation" },
         { key: "praising", label: "Praising Points" },
         { key: "prayer", label: "Prayer Points" }
@@ -208,53 +223,97 @@ form.addEventListener("submit", function(event) {
   const month = prayerMonth.value;
 
   if (!month || !type) {
-    formMsg.textContent = "Please complete the required fields.";
+    formMsg.textContent =
+      "Please select the prayer month and request type.";
     return;
   }
 
   let record;
 
+  // PERSONAL PRAYER REQUEST
   if (type === "Personal") {
     record = {
       id: Date.now(),
       type: "Personal",
       month,
-      fullName: document.getElementById("fullName").value.trim(),
-      category: document.getElementById("category").value,
-      course: document.getElementById("course").value.trim(),
-      praising: document.getElementById("personalPraising").value.trim(),
-      prayer: document.getElementById("personalPrayer").value.trim()
+
+      fullName:
+        document.getElementById("fullName").value.trim(),
+
+      category:
+        document.getElementById("category").value,
+
+      nativeCountry:
+        document.getElementById("nativeCountry").value.trim(),
+
+      currentCity:
+        document.getElementById("currentCity").value.trim(),
+
+      course:
+        document.getElementById("course").value.trim(),
+
+      praising:
+        document.getElementById("personalPraising").value.trim(),
+
+      prayer:
+        document.getElementById("personalPrayer").value.trim()
     };
 
-    if (!record.fullName || !record.category || !record.course) {
-      formMsg.textContent = "Please complete all required personal details.";
+    if (
+      !record.fullName ||
+      !record.category ||
+      !record.nativeCountry ||
+      !record.currentCity ||
+      !record.course
+    ) {
+      formMsg.textContent =
+        "Please complete all required personal details.";
       return;
     }
 
+  // REGION PRAYER REQUEST
   } else if (type === "Region") {
     record = {
       id: Date.now(),
       type: "Region",
       month,
-      state: document.getElementById("state").value.trim(),
-      city: document.getElementById("city").value.trim(),
-      praising: document.getElementById("regionPraising").value.trim(),
-      prayer: document.getElementById("regionPrayer").value.trim(),
-      submittedBy: document.getElementById("submittedBy").value.trim()
+
+      state:
+        document.getElementById("state").value.trim(),
+
+      city:
+        document.getElementById("city").value.trim(),
+
+      praising:
+        document.getElementById("regionPraising").value.trim(),
+
+      prayer:
+        document.getElementById("regionPrayer").value.trim(),
+
+      submittedBy:
+        document.getElementById("submittedBy").value.trim()
     };
 
-    if (!record.state || !record.city || !record.submittedBy) {
-      formMsg.textContent = "Please complete State, City and Submitted By.";
+    if (
+      !record.state ||
+      !record.city ||
+      !record.submittedBy
+    ) {
+      formMsg.textContent =
+        "Please complete State, City and Submitted By.";
       return;
     }
 
   } else {
-    formMsg.textContent = "Please select a prayer request type.";
+    formMsg.textContent =
+      "Please select a prayer request type.";
     return;
   }
 
+  // Save request
   try {
     const requests = getRequests();
+
     requests.push(record);
     saveRequests(requests);
 
@@ -266,22 +325,16 @@ form.addEventListener("submit", function(event) {
     displayReport();
 
     form.reset();
+
     prayerMonth.value = currentMonth;
 
-    document.getElementById("personalFields").hidden = true;
-    document.getElementById("regionFields").hidden = true;
+    // Hide both sections and update required fields
+    requestType.dispatchEvent(
+      new Event("change", { bubbles: true })
+    );
 
-    requestType.value = "";
-
-    // Clear required status for hidden fields
-    [
-      "fullName", "category", "course",
-      "state", "city", "submittedBy"
-    ].forEach(id => {
-      document.getElementById(id).required = false;
-    });
-
-    formMsg.textContent = "Your prayer request has been saved successfully.";
+    formMsg.textContent =
+      "Your prayer request has been saved successfully.";
 
   } catch (error) {
     formMsg.textContent =
