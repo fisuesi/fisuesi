@@ -33,6 +33,7 @@
     <section class="card no-print">
 
       <h2>Submit Prayer Requests</h2>
+      <p class="privacy-note">Prayer requests submitted here are visible to everyone who can access this website. Please do not include confidential or highly personal information.</p>
 
       <form id="requestForm" autocomplete="off">
 
@@ -214,6 +215,24 @@
       </div>
     </section>
 
+
+    <section class="card no-print owner-card">
+      <h2>Owner Login</h2>
+      <p class="small-note">FIS administrators can sign in here to edit or delete submitted requests.</p>
+      <form id="ownerLoginForm" class="owner-login-form" autocomplete="on">
+        <div id="ownerCredentials">
+          <label for="ownerEmail">Owner email</label>
+          <input type="email" id="ownerEmail" autocomplete="username" required placeholder="Enter administrator email">
+          <label for="ownerPassword">Password</label>
+          <input type="password" id="ownerPassword" autocomplete="current-password" required placeholder="Enter password">
+          <div class="actions"><button type="submit" class="btn btn-navy" id="ownerLoginBtn">Owner Sign In</button></div>
+        </div>
+        <div class="actions"><button type="button" class="btn btn-outline" id="ownerLogoutBtn" hidden>Sign Out</button></div>
+        <p id="ownerMsg" class="msg" role="status" aria-live="polite"></p>
+      </form>
+      <p id="ownerStatus" class="owner-status" role="status" aria-live="polite">Connecting to the shared database…</p>
+    </section>
+
     <!-- MONTHLY REPORT -->
     <section
       class="card report"
@@ -295,7 +314,7 @@
   </script>
 
   <!-- MAIN JAVASCRIPT -->
-  <script type="module" src="script.js?v=4"></script>
+  <script type="module" src="script.js?v=5"></script>
 
 </body>
 </html>

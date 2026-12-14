@@ -152,3 +152,21 @@ td.cell-text { white-space: pre-wrap; word-break: break-word; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+
+/* Shared Firebase requests and owner controls */
+.privacy-note, .small-note { color: var(--muted); font-size: .78rem; margin: 0 0 12px; }
+.owner-card { border: 1px solid #d9e1f3; }
+.owner-login-form { max-width: 520px; }
+.owner-status { color: var(--muted); font-size: .8rem; margin: 10px 0 0; }
+.owner-status.owner-active { color: var(--green); font-weight: 700; }
+.report-section-title { margin: 18px 0 6px; font-size: .85rem; font-weight: 700; color: var(--navy); }
+.table-scroll { overflow-x: auto; width: 100%; }
+td.cell-text { white-space: pre-wrap; word-break: break-word; min-width: 100px; }
+.owner-actions { min-width: 130px; white-space: nowrap; }
+.table-action { border: 0; border-radius: 4px; padding: 5px 8px; margin: 2px; color: #fff; cursor: pointer; font: inherit; font-size: .72rem; }
+.edit-request { background: var(--navy); }
+.delete-request { background: #b3261e; }
+.btn-outline { color: var(--navy); background: #fff; border: 1px solid var(--navy); }
+[hidden] { display: none !important; }
+@media print { .owner-actions { display: none !important; } }
