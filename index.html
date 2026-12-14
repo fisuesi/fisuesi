@@ -97,21 +97,13 @@
             placeholder="Enter your course or designation"
           >
 
-          <label for="personalPraising">Praising Points</label>
-          <textarea
-            id="personalPraising"
-            rows="3"
-            maxlength="1000"
-            placeholder="Enter your praising points"
-          ></textarea>
+          <label>Praising Points</label>
+          <div id="personalPraisingList" class="point-list" data-placeholder="Enter a praising point"></div>
+          <button type="button" class="btn btn-add-point" data-add-point="personalPraisingList">+ Add another praising point</button>
 
-          <label for="personalPrayer">Prayer Points</label>
-          <textarea
-            id="personalPrayer"
-            rows="3"
-            maxlength="1000"
-            placeholder="Enter your prayer points"
-          ></textarea>
+          <label>Prayer Points</label>
+          <div id="personalPrayerList" class="point-list" data-placeholder="Enter a prayer point"></div>
+          <button type="button" class="btn btn-add-point" data-add-point="personalPrayerList">+ Add another prayer point</button>
 
         </div>
 
@@ -136,21 +128,13 @@
             placeholder="Enter city"
           >
 
-          <label for="regionPraising">Praising Points</label>
-          <textarea
-            id="regionPraising"
-            rows="3"
-            maxlength="1000"
-            placeholder="Enter region praising points"
-          ></textarea>
+          <label>Praising Points</label>
+          <div id="regionPraisingList" class="point-list" data-placeholder="Enter a praising point"></div>
+          <button type="button" class="btn btn-add-point" data-add-point="regionPraisingList">+ Add another praising point</button>
 
-          <label for="regionPrayer">Prayer Points</label>
-          <textarea
-            id="regionPrayer"
-            rows="3"
-            maxlength="1000"
-            placeholder="Enter region prayer points"
-          ></textarea>
+          <label>Prayer Points</label>
+          <div id="regionPrayerList" class="point-list" data-placeholder="Enter a prayer point"></div>
+          <button type="button" class="btn btn-add-point" data-add-point="regionPrayerList">+ Add another prayer point</button>
 
           <label for="submittedBy">Submitted By</label>
           <input
@@ -314,7 +298,7 @@
   </script>
 
   <!-- MAIN JAVASCRIPT -->
-  <script type="module" src="script.js?v=5"></script>
+  <script type="module" src="script.js?v=6"></script>
 
 </body>
 </html>

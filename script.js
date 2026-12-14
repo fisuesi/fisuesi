@@ -32,6 +32,30 @@ let currentUser = null, isOwner = false, requests = [], stopListener = null, ano
 function message(el, text, type="") { el.textContent = text; el.className = `msg ${type}`.trim(); }
 function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c])); }
 function fmt(v) { return esc(v).replace(/\r?\n/g,"<br>"); }
+function pointItems(value) {
+  if (Array.isArray(value)) return value.map(x=>String(x).trim()).filter(Boolean);
+  return String(value ?? "").split(/\r?\n/).map(x=>x.replace(/^\s*[-•*]\s*/,"").trim()).filter(Boolean);
+}
+function formatPoints(value) {
+  const items=pointItems(value);
+  return items.length ? `<ul class="report-points">${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>` : "—";
+}
+function addPointInput(container, value="") {
+  const row=document.createElement("div"); row.className="point-input-row";
+  const input=document.createElement("input"); input.type="text"; input.className="point-input"; input.maxLength=250;
+  input.placeholder=container.dataset.placeholder || "Enter a point"; input.value=value;
+  const remove=document.createElement("button"); remove.type="button"; remove.className="btn-remove-point"; remove.textContent="Remove"; remove.setAttribute("aria-label","Remove this point");
+  remove.addEventListener("click",()=>{ if(container.querySelectorAll(".point-input-row").length>1) row.remove(); else input.value=""; });
+  row.append(input,remove); container.append(row);
+}
+function getPoints(id) {
+  return [...$(id).querySelectorAll(".point-input")].map(x=>x.value.trim()).filter(Boolean).join("\n");
+}
+function resetPointLists() {
+  ["personalPraisingList","personalPrayerList","regionPraisingList","regionPrayerList"].forEach(id=>{ const c=$(id); if(c){c.innerHTML="";addPointInput(c);} });
+}
+document.querySelectorAll("[data-add-point]").forEach(btn=>btn.addEventListener("click",()=>addPointInput($(btn.dataset.addPoint))));
+resetPointLists();
 
 function initFilters() {
   viewYear.innerHTML = `<option value="${today.getFullYear()}">${today.getFullYear()}</option>`;
@@ -48,7 +72,7 @@ function table(title, rows, cols) {
   let out = `<h3 class="report-section-title">${esc(title)}</h3><div class="table-scroll"><table class="report-table"><thead><tr><th>S. No.</th>${cols.map(c=>`<th>${esc(c.label)}</th>`).join("")}${isOwner?"<th>Owner Actions</th>":""}</tr></thead><tbody>`;
   if (!rows.length) out += `<tr><td class="empty" colspan="${cols.length+1+(isOwner?1:0)}">No requests submitted.</td></tr>`;
   rows.forEach((r,i)=>{
-    out += `<tr><td>${i+1}</td>${cols.map(c=>`<td class="cell-text">${fmt(r[c.key]||"—")}</td>`).join("")}`;
+    out += `<tr><td>${i+1}</td>${cols.map(c=>`<td class="cell-text">${["praising","prayer"].includes(c.key)?formatPoints(r[c.key]):fmt(r[c.key]||"—")}</td>`).join("")}`;
     if (isOwner) out += `<td class="owner-actions"><button class="table-action edit-request" data-id="${esc(r.id)}" type="button">Edit</button><button class="table-action delete-request" data-id="${esc(r.id)}" type="button">Delete</button></td>`;
     out += "</tr>";
   });
@@ -119,18 +143,21 @@ form.addEventListener("submit",async e=>{
   if (!type||!month) { message(formMsg,"Please select the prayer month and request type.","err"); return; }
   let record;
   if (type==="Personal") {
-    record={type,month,fullName:$("fullName").value.trim(),category:$("category").value,nativeCountry:$("nativeCountry").value.trim(),currentCity:$("currentCity").value.trim(),course:$("course").value.trim(),praising:$("personalPraising").value.trim(),prayer:$("personalPrayer").value.trim()};
+    record={type,month,fullName:$("fullName").value.trim(),category:$("category").value,nativeCountry:$("nativeCountry").value.trim(),currentCity:$("currentCity").value.trim(),course:$("course").value.trim(),praising:getPoints("personalPraisingList"),prayer:getPoints("personalPrayerList")};
     if (!record.fullName||!record.category||!record.nativeCountry||!record.currentCity||!record.course) { message(formMsg,"Please complete all required personal details.","err"); return; }
   } else if (type==="Region") {
-    record={type,month,state:$("state").value.trim(),city:$("city").value.trim(),praising:$("regionPraising").value.trim(),prayer:$("regionPrayer").value.trim(),submittedBy:$("submittedBy").value.trim()};
+    record={type,month,state:$("state").value.trim(),city:$("city").value.trim(),praising:getPoints("regionPraisingList"),prayer:getPoints("regionPrayerList"),submittedBy:$("submittedBy").value.trim()};
     if (!record.state||!record.city||!record.submittedBy) { message(formMsg,"Please complete State, City and Submitted By.","err"); return; }
   } else { message(formMsg,"Please select a request type.","err"); return; }
 
+  if (record.praising.length > 1000 || record.prayer.length > 1000) {
+    message(formMsg,"Please keep each section within 1,000 characters. Remove or shorten some points.","err"); return;
+  }
   submitBtn.disabled=true; message(formMsg,"Submitting your request…");
   try {
     await addDoc(collection(db,"prayerRequests"),{...record,createdBy:currentUser.uid,createdAt:serverTimestamp()});
     viewYear.value=month.slice(0,4); viewMonth.value=month.slice(5,7);
-    form.reset(); prayerMonth.value=currentMonth; requestType.dispatchEvent(new Event("change",{bubbles:true}));
+    form.reset(); resetPointLists(); prayerMonth.value=currentMonth; requestType.dispatchEvent(new Event("change",{bubbles:true}));
     message(formMsg,"Your prayer request has been submitted and shared successfully.","ok");
   } catch(err) { console.error(err); message(formMsg,"Submission failed. Check the published Firestore Rules and try again.","err"); }
   finally { submitBtn.disabled=false; }

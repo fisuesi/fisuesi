@@ -170,3 +170,18 @@ td.cell-text { white-space: pre-wrap; word-break: break-word; min-width: 100px; 
 .btn-outline { color: var(--navy); background: #fff; border: 1px solid var(--navy); }
 [hidden] { display: none !important; }
 @media print { .owner-actions { display: none !important; } }
+
+/* Separate bullet-point entry rows */
+.point-list { display: grid; gap: 8px; margin-top: 6px; }
+.point-input-row { display: flex; align-items: center; gap: 8px; }
+.point-input-row .point-input { flex: 1; min-width: 0; }
+.btn-remove-point { flex: 0 0 auto; border: 1px solid #cbd1dc; border-radius: 6px; background: #fff; color: #8b2630; padding: 9px 10px; font: inherit; font-size: .76rem; cursor: pointer; }
+.btn-remove-point:hover { background: #fff3f3; }
+.btn-add-point { margin-top: 8px; padding: 8px 12px; background: #eef6f0; color: var(--green); border: 1px solid #b8d8c2; font-size: .78rem; }
+.btn-add-point:hover { background: #e1f0e5; }
+.report-points { margin: 0; padding-left: 18px; }
+.report-points li { margin: 0 0 3px; }
+@media (max-width: 480px) {
+  .point-input-row { align-items: stretch; }
+  .btn-remove-point { padding: 8px; }
+}
