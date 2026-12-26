@@ -185,3 +185,185 @@ td.cell-text { white-space: pre-wrap; word-break: break-word; min-width: 100px; 
   .point-input-row { align-items: stretch; }
   .btn-remove-point { padding: 8px; }
 }
+
+/* =====================================
+   COMPACT PDF / PRINT LAYOUT
+   ===================================== */
+
+@page {
+  size: A4 landscape;
+  margin: 8mm;
+}
+
+@media print {
+
+  html,
+  body {
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    font-size: 8pt !important;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print,
+  .banner,
+  .foot {
+    display: none !important;
+  }
+
+  .wrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .card,
+  .report {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 4px !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: white !important;
+  }
+
+  .report-title {
+    font-size: 14pt !important;
+    text-align: center;
+    margin: 2px 0 3px !important;
+  }
+
+  .report-sub {
+    font-size: 10pt !important;
+    text-align: center;
+    margin: 2px 0 8px !important;
+  }
+
+  .report-section-title {
+    font-size: 10pt !important;
+    margin: 8px 0 4px !important;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  .report-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    font-size: 7.5pt !important;
+    line-height: 1.2 !important;
+    margin: 0 0 8px !important;
+  }
+
+  .report-table th,
+  .report-table td {
+    padding: 4px 5px !important;
+    border: 0.5px solid #999 !important;
+    vertical-align: top !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+  }
+
+  .report-table th {
+    background: #e9edf2 !important;
+    font-weight: 700 !important;
+  }
+
+  /* Personal Prayer Points: 8 columns */
+  #reportTables table:nth-of-type(1) th:nth-child(1),
+  #reportTables table:nth-of-type(1) td:nth-child(1) {
+    width: 4%;
+  }
+
+  #reportTables table:nth-of-type(1) th:nth-child(2),
+  #reportTables table:nth-of-type(1) td:nth-child(2) {
+    width: 12%;
+  }
+
+  #reportTables table:nth-of-type(1) th:nth-child(3),
+  #reportTables table:nth-of-type(1) td:nth-child(3) {
+    width: 10%;
+  }
+
+  #reportTables table:nth-of-type(1) th:nth-child(4),
+  #reportTables table:nth-of-type(1) td:nth-child(4) {
+    width: 9%;
+  }
+
+  #reportTables table:nth-of-type(1) th:nth-child(5),
+  #reportTables table:nth-of-type(1) td:nth-child(5) {
+    width: 10%;
+  }
+
+  #reportTables table:nth-of-type(1) th:nth-child(6),
+  #reportTables table:nth-of-type(1) td:nth-child(6) {
+    width: 12%;
+  }
+
+  #reportTables table:nth-of-type(1) th:nth-child(7),
+  #reportTables table:nth-of-type(1) td:nth-child(7) {
+    width: 21%;
+  }
+
+  #reportTables table:nth-of-type(1) th:nth-child(8),
+  #reportTables table:nth-of-type(1) td:nth-child(8) {
+    width: 22%;
+  }
+
+  /* Region Prayer Points: 6 columns */
+  #reportTables table:nth-of-type(2) th:nth-child(1),
+  #reportTables table:nth-of-type(2) td:nth-child(1) {
+    width: 5%;
+  }
+
+  #reportTables table:nth-of-type(2) th:nth-child(2),
+  #reportTables table:nth-of-type(2) td:nth-child(2) {
+    width: 13%;
+  }
+
+  #reportTables table:nth-of-type(2) th:nth-child(3),
+  #reportTables table:nth-of-type(2) td:nth-child(3) {
+    width: 13%;
+  }
+
+  #reportTables table:nth-of-type(2) th:nth-child(4),
+  #reportTables table:nth-of-type(2) td:nth-child(4) {
+    width: 25%;
+  }
+
+  #reportTables table:nth-of-type(2) th:nth-child(5),
+  #reportTables table:nth-of-type(2) td:nth-child(5) {
+    width: 29%;
+  }
+
+  #reportTables table:nth-of-type(2) th:nth-child(6),
+  #reportTables table:nth-of-type(2) td:nth-child(6) {
+    width: 15%;
+  }
+
+  .report-table thead {
+    display: table-header-group;
+  }
+
+  .report-table tr {
+    page-break-inside: auto;
+    break-inside: auto;
+  }
+
+  .report-table ul {
+    margin: 0 !important;
+    padding-left: 12px !important;
+  }
+
+  .report-table li {
+    margin-bottom: 2px !important;
+  }
+}
